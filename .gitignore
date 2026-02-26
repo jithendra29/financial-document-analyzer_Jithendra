@@ -1,6 +1,5 @@
-# Ignore Python virtual environments
+# Ignore Python virtual environment
 venv/
-venv312/
 
 # Python cache files
 __pycache__/
