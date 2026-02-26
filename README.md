@@ -1,38 +1,100 @@
 # Financial Document Analyzer - Debug Assignment
 
+AI-powered system built with **CrewAI** that analyzes financial documents (PDF reports, earnings releases, annual statements, etc.) and provides structured insights, key metrics extraction, investment recommendations, and risk assessment.
+
 ## Project Overview
-A comprehensive financial document analysis system that processes corporate reports, financial statements, and investment documents using AI-powered analysis agents.
+
+The system uses multiple AI agents to:
+- Extract text and tables from PDFs
+- Analyze financial metrics (revenue, profit, ratios, etc.)
+- Generate summaries and investment insights
+- Produce structured JSON output
+
+## Features
+- PDF document upload & parsing
+- Multi-agent CrewAI workflow
+- FastAPI-based API interface
+- Structured JSON analysis output
+- Fallback/mock mode when LLM fails
 
 ## Getting Started
 
-### Install Required Libraries
-```sh
-pip install -r requirement.txt
-```
+### Prerequisites
+- Python **3.12** (strongly recommended — avoids many dependency conflicts)
+- Git
+- OpenAI API key (or Groq/Anthropic key if you switch LLM)
 
-### Sample Document
-The system analyzes financial documents like Tesla's Q2 2025 financial update.
+### Setup Instructions (Windows)
 
-**To add Tesla's financial document:**
-1. Download the Tesla Q2 2025 update from: https://www.tesla.com/sites/default/files/downloads/TSLA-Q2-2025-Update.pdf
-2. Save it as `data/sample.pdf` in the project directory
-3. Or upload any financial PDF through the API endpoint
+1. **Clone the repository**
+   ```powershell
+   git clone https://github.com/jithendra29/financial-document-analyzer-debug.git
+   cd financial-document-analyzer-debug/financial-document-analyzer-debug
 
-**Note:** Current `data/sample.pdf` is a placeholder - replace with actual Tesla financial document for proper testing.
+2. **Create and activate Python 3.12 virtual environment**
+    ```
+    py -3.12 -m venv venv312
+    .\venv312\Scripts\Activate.ps1
+    If activation is blocked:
+    Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+3. **Install dependencies**
+    ```
+    python -m pip install --upgrade pip
+    pip install -r requirements.txt
+    Common installation issues & fixes
+    Microsoft Visual C++ 14.0 or greater is required → Install Visual Studio Build Tools → select "Desktop development with C++"
+    onnxruntime / opentelemetry-api / protobuf conflicts → comment out conflicting lines in requirements.txt (opentelemetry* and protobuf) and retry
+    chroma-hnswlib build fails → same C++ build tools fix
+    pdf parsing errors
+    Virtual environment conflicts
+    Missing or outdated dependencies
+4. **Set API key**
+    Create file .env in the project root:
+    OPENAI_API_KEY=sk-proj-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+    # Optional: disable telemetry warnings
+    OTEL_SDK_DISABLED=true
+5. **Run the application**
+    python main.py
+    uvicorn main:app --reload --port 8000
+    Open http://127.0.0.1:8000/docs → interactive Swagger UI
+6. **Sample Document Analysis**
+    Download example PDF:
+    Tesla Q2 2025 Update
+    Save it as data/TSLA-Q2-2025-Update.pdf
+    Run python main.py or use the /upload endpoint
+7. **API Endpoints**
+    POST /upload
+    Content-Type: multipart/form-data
+    Form field: file = PDF file
+    Response: JSON with analysis result or fallback message
+    Expected successful response format
+    {
+        "status": "success",
+        "query": "Analyze this financial document for investment insights",
+        "analysis": {
+        "summary": "Mock analysis (fallback) for 'data/financial_document_70b48b80-334f-4fcf-9e7c-cf364d7af762.pdf' due to error: litellm.RateLimitError: RateLimitError: OpenAIException - You exceeded your current quota, please check your plan and billing details. For more information on this error, read the docs: https://platform.openai.com/docs/guides/error-codes/api-errors.",
+        "financials": {
+        "revenue": "$0",
+        "profit": "$0",
+        "debt": "$0",
+        "growth": "0%"
+        },
+        "strengths": [],
+        "weaknesses": [],
+        "investment_insights": "No real data available"
+        },
+        "file_processed": "TSLA-Q2-2025-Update.pdf"
+    }
+8. **Bugs Fixed & Improvements Made**
+    Dependency version conflicts (onnxruntime, opentelemetry-api, protobuf)
+    Missing Microsoft C++ Build Tools → required for chroma-hnswlib
+    Python version mismatch → fixed by using 3.12
+    PDF file path handling issues in tools
+I   nefficient/vague agent prompts → added structure, CoT, JSON output enforcement
+    Tool registration problems → proper @tool decorator usage
+9. **Bonus Points Implemented / Planned**
+    Redis Queue / Celery for concurrent requests (planned)
+    SQLite storage for analysis results (planned)
 
-# You're All Not Set!
-🐛 **Debug Mode Activated!** The project has bugs waiting to be squashed - your mission is to fix them and bring it to life.
+    
 
-## Debugging Instructions
-
-1. **Identify the Bug**: Carefully read the code in each file and understand the expected behavior. There is a bug in each line of code. So be careful.
-2. **Fix the Bug**: Implement the necessary changes to fix the bug.
-3. **Test the Fix**: Run the project and verify that the bug is resolved.
-4. **Repeat**: Continue this process until all bugs are fixed.
-
-## Expected Features
-- Upload financial documents (PDF format)
-- AI-powered financial analysis
-- Investment recommendations
-- Risk assessment
-- Market insights

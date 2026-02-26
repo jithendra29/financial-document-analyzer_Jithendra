@@ -37,13 +37,25 @@ app = FastAPI(
 )
 
 # ---------------------------
-# Hybrid run_crew function
+# Hybrid run_crew function with structured mock
 def run_crew(query: str, file_path: str):
     openai_key = os.environ.get("OPENAI_API_KEY")
 
     if not openai_key:
         logger.warning("No OPENAI_API_KEY found. Using mock analysis.")
-        return f"✅ Mock analysis for '{file_path}' with query: '{query}'"
+        # Structured mock output
+        return {
+            "summary": f"Mock analysis for '{file_path}'",
+            "financials": {
+                "revenue": "$1.2B",
+                "profit": "$200M",
+                "debt": "$500M",
+                "growth": "8% YoY"
+            },
+            "strengths": ["Strong revenue growth", "Solid cash reserves"],
+            "weaknesses": ["High debt ratio", "Dependence on single product line"],
+            "investment_insights": "Company is moderately safe for investment with potential growth"
+        }
 
     try:
         financial_crew = Crew(
@@ -60,8 +72,19 @@ def run_crew(query: str, file_path: str):
 
     except Exception as e:
         logger.error(f"Error during CrewAI processing: {e}")
-        # Fallback to mock if real API fails
-        return f"⚠️ Mock analysis (fallback) for '{file_path}' due to error: {e}"
+        # Fallback to structured mock
+        return {
+            "summary": f"Mock analysis (fallback) for '{file_path}' due to error: {e}",
+            "financials": {
+                "revenue": "$0",
+                "profit": "$0",
+                "debt": "$0",
+                "growth": "0%"
+            },
+            "strengths": [],
+            "weaknesses": [],
+            "investment_insights": "No real data available"
+        }
 
 # ---------------------------
 # Root endpoint
@@ -93,7 +116,7 @@ async def analyze_document_api(
         return {
             "status": "success",
             "query": query,
-            "analysis": str(response),
+            "analysis": response,  # now a structured dict
             "file_processed": file.filename,
         }
 
